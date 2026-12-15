@@ -1,0 +1,64 @@
+name: Ships 100x100 CI/CD
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build_and_unit:
+    name: "1. Build & Unit Tests"
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dev dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run linter (ruff)
+        run: python -m ruff check game server
+
+      - name: Run unit tests
+        run: python -m pytest tests/unit -v
+
+      - name: Build Docker image
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t ships100x100:${{ github.sha }} .
+
+  deploy_staging:
+    name: "2. Deploy to Staging"
+    runs-on: self-hosted
+    needs: build_and_unit
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy Staging container
+        run: |
+          $env:APP_VERSION = "${{ github.sha }}"
+          docker compose -p ships-staging --env-file D:\deploy\ships100x100\.env.staging up -d --wait
+
+  e2e_staging:
+    name: "3. E2E Tests on Staging"
+    runs-on: self-hosted
+    needs: deploy_staging
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run E2E tests
+        run: |
+          $env:STAGING_URL = "http://localhost:8081"
+          python -m pytest tests/e2e -v
+
+  deploy_production:
+    name: "4. Deploy to Production"
+    runs-on: self-hosted
+    needs: e2e_staging
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy Production container
+        run: |
+          $env:APP_VERSION = "${{ github.sha }}"
+          docker compose -p ships-prod --env-file D:\deploy\ships100x100\.env.prod up -d --wait
