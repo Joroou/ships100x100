@@ -36,3 +36,12 @@ def test_websocket_create_and_join_lobby():
                 assert msg2["code"] == code
 
     asyncio.run(scenario())
+
+def test_metrics_endpoint():
+    resp = httpx.get(f"{BASE_URL}/metrics", timeout=5)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["http_requests_total"] >= 1
+    assert "avg_response_time_ms" in data
+    assert "active_lobbies" in data
+

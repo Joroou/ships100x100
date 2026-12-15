@@ -4,6 +4,7 @@ import mimetypes
 import os
 import socket
 import sys
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
@@ -52,6 +53,55 @@ def get_lan_ips() -> list[str]:
 app = FastAPI(title="Морской бой 100×100")
 manager = LobbyManager()
 
+METRICS = {
+    "started_at": time.time(),
+    "http_requests_total": 0,
+    "http_errors_total": 0,
+    "total_response_time_ms": 0.0,
+    "ws_connections_total": 0,
+    "ws_errors_total": 0,
+}
+
+
+@app.middleware("http")
+async def metrics_middleware(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - start) * 1000.0
+
+    METRICS["http_requests_total"] += 1
+    METRICS["total_response_time_ms"] += elapsed_ms
+    if response.status_code >= 400:
+        METRICS["http_errors_total"] += 1
+    return response
+
+
+@app.get("/health")
+async def health() -> dict:
+    return {
+        "status": "ok",
+        "version": os.getenv("APP_VERSION", "dev"),
+        "env": os.getenv("APP_ENV", "local"),
+    }
+
+
+@app.get("/metrics")
+async def metrics() -> dict:
+    total = METRICS["http_requests_total"]
+    errors = METRICS["http_errors_total"]
+    return {
+        "env": os.getenv("APP_ENV", "local"),
+        "version": os.getenv("APP_VERSION", "dev"),
+        "uptime_seconds": round(time.time() - METRICS["started_at"], 1),
+        "http_requests_total": total,
+        "http_errors_total": errors,
+        "error_rate": round(errors / total, 4) if total else 0.0,
+        "avg_response_time_ms": round(METRICS["total_response_time_ms"] / total, 2) if total else 0.0,
+        "active_lobbies": len(manager.lobbies),
+        "ws_connections_total": METRICS["ws_connections_total"],
+        "ws_errors_total": METRICS["ws_errors_total"],
+    }
+
 
 @app.get("/api/info")
 async def info() -> dict:
@@ -80,6 +130,7 @@ async def shutdown(request: Request) -> dict:
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket) -> None:
     await ws.accept()
+    METRICS["ws_connections_total"] += 1
     session = Session(ws)
     try:
         while True:
@@ -88,6 +139,7 @@ async def ws_endpoint(ws: WebSocket) -> None:
     except WebSocketDisconnect:
         pass
     except Exception:
+        METRICS["ws_errors_total"] += 1
         log.exception("Ошибка WebSocket")
     finally:
         await manager.disconnect(session)
