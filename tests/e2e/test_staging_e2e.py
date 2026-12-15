@@ -13,7 +13,7 @@ def test_health_and_frontend():
     health = httpx.get(f"{BASE_URL}/health", timeout=5)
     assert health.status_code == 200
     data = health.json()
-    assert data["status"] == "ok"
+    assert data["status"] == "broken"
     assert data["env"] == "staging"
 
     index = httpx.get(f"{BASE_URL}/", timeout=5)

@@ -223,3 +223,17 @@
 2026-12-15 15:53:41,215 INFO uvicorn.error: connection open
 2026-12-15 15:54:09,530 INFO uvicorn.access: 127.0.0.1:51976 - "GET /health HTTP/1.1" 200
 2026-12-15 15:54:09,602 INFO uvicorn.access: 127.0.0.1:51976 - "GET /favicon.ico HTTP/1.1" 404
+2026-12-15 17:25:40,828 INFO uvicorn.error: Started server process [11752]
+2026-12-15 17:25:40,828 INFO uvicorn.error: Waiting for application startup.
+2026-12-15 17:25:40,829 INFO uvicorn.error: Application startup complete.
+2026-12-15 17:25:40,829 INFO uvicorn.error: Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-15 17:25:40,875 INFO seabattle.main: Адрес для подключения из локальной сети: http://172.19.0.1:8000
+2026-12-15 17:25:40,876 INFO seabattle.main: Адрес для подключения из локальной сети: http://172.21.144.1:8000
+2026-12-15 17:25:40,876 INFO seabattle.main: Адрес для подключения из локальной сети: http://192.168.1.102:8000
+2026-12-15 17:25:40,876 INFO seabattle.main: Адрес для подключения из локальной сети: http://26.26.176.26:8000
+2026-12-15 17:25:40,876 INFO seabattle.main: Сервер запущен: http://127.0.0.1:8000
+2026-12-15 17:25:41,127 INFO uvicorn.access: 127.0.0.1:62577 - "GET /api/info HTTP/1.1" 200
+2026-12-15 17:25:41,130 INFO uvicorn.error: ('127.0.0.1', 63913) - "WebSocket /ws" [accepted]
+2026-12-15 17:25:41,130 INFO uvicorn.error: connection open
+2026-12-15 17:25:41,133 INFO uvicorn.access: 127.0.0.1:61982 - "GET /favicon.ico HTTP/1.1" 404
+2026-12-15 17:25:46,045 INFO uvicorn.error: connection closed
