@@ -1,1 +1,25 @@
 .aider*
+
+# Секреты и конфиги контуров (никогда не коммитим в Git)
+.env
+.env.*
+!.env.example
+
+# Python и виртуальные окружения
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Логи и локальные данные
+*.log
+sea_battle.log*
+sea_battle_crash.log
+data/
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,22 @@
+services:
+  ships-app:
+    image: ships100x100:${APP_VERSION}
+    container_name: ships-${APP_ENV}
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT}:8000"
+    environment:
+      APP_ENV: ${APP_ENV}
+      APP_VERSION: ${APP_VERSION}
+      API_SECRET: ${API_SECRET}
+    volumes:
+      - ships_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  ships_data:
+    name: ships_data_${APP_ENV}

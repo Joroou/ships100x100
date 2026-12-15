@@ -1,6 +1,7 @@
 """FastAPI-приложение: WebSocket /ws, мини-API и раздача статики фронта (папка web/)."""
 import logging
 import mimetypes
+import os
 import socket
 import sys
 from pathlib import Path
@@ -56,6 +57,14 @@ manager = LobbyManager()
 async def info() -> dict:
     return {"port": PORT, "ips": get_lan_ips()}
 
+
+@app.get("/health")
+async def health() -> dict:
+    return {
+        "status": "ok",
+        "version": os.getenv("APP_VERSION", "dev"),
+        "env": os.getenv("APP_ENV", "local"),
+    }
 
 @app.post("/api/shutdown")
 async def shutdown(request: Request) -> dict:
